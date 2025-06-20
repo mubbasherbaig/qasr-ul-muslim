@@ -11,29 +11,41 @@ import '../../Widgets/my_app_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
   String hijriDate = HijriCalendar.now().toFormat("dd, MMMM yyyy");
-  int selectedIndex = 0;
-  // int barindex = 0;
+  int selectedIndex = 2;
 
+  // PageController for swiping between pages.
+  final PageController _pageController = PageController(initialPage: 2);
+
+  // List of pages for the PageView.
+  final List<Widget> pages = const [
+    QuranHomeScreen(),
+    HadithHomeScreen(),
+    TimeHomeScreen(),
+    DuaHomeScreen(),
+    SettingsHomeScreen(),
+  ];
+
+  // When tapping a bottom navigation item, animate to that page.
   void onItemTapped(int index) {
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 100),
+      curve: Curves.ease,
+    );
+  }
+
+  // When the page is changed via swiping, update the selected index.
+  void onPageChanged(int index) {
     setState(() {
       selectedIndex = index;
     });
   }
-
-  final List<Widget> pages = [
-    const QuranHomeScreen(),
-    const HadithHomeScreen(),
-    const TimeHomeScreen(),
-    const DuaHomeScreen(),
-    const SettingsHomeScreen(),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -42,150 +54,114 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: PreferredSize(
-          preferredSize: Size.fromHeight(size.height * 0.1),
-          child: MyAppBar(index: barindex)),
-      body: pages.elementAt(barindex),
-      bottomNavigationBar: Padding(
-          padding: const EdgeInsets.all(0.0),
-          child: Container(
-              height: size.height * 0.08,
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.1),
-              ),
-              child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    InkWell(
-                        onTap: () {
-                          setState(() {
-                            barindex = 0;
-                          });
-                        },
-                        child: Container(
-                            width: size.width * 0.15,
-                            height: double.infinity,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.rectangle,
-                                border: Border(
-                                    top: BorderSide(
-                                        color: barindex == 0
-                                            ? torquise
-                                            : transparent,
-                                        width: 4))),
-                            child: Padding(
-                                padding: barindex == 0
-                                    ? EdgeInsets.all(0)
-                                    : EdgeInsets.all(size.height * 0.008),
-                                child: barindex == 0
-                                    ? Image.asset('assets/img/iconquran.png')
-                                    : Image.asset(
-                                        'assets/img/grayquran.png')))),
-                    InkWell(
-                        onTap: () {
-                          setState(() {
-                            barindex = 1;
-                          });
-                        },
-                        child: Container(
-                            width: size.width * 0.15,
-                            height: double.infinity,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.rectangle,
-                                border: Border(
-                                    top: BorderSide(
-                                        color: barindex == 1
-                                            ? torquise
-                                            : transparent,
-                                        width: 4))),
-                            child: Padding(
-                                padding: barindex == 1
-                                    ? EdgeInsets.all(size.height * 0)
-                                    : EdgeInsets.all(size.height * 0.008),
-                                child: barindex == 1
-                                    ? Image.asset('assets/img/iconhadith.png')
-                                    : Image.asset(
-                                        'assets/img/grayhadith.png')))),
-                    InkWell(
-                        onTap: () {
-                          setState(() {
-                            barindex = 2;
-                          });
-                        },
-                        child: Container(
-                            width: size.width * 0.18,
-                            height: size.width * 0.18,
-                            decoration: BoxDecoration(
-                                color: white,
-                                shape: BoxShape.rectangle,
-                                borderRadius: BorderRadius.circular(500),
-                                border: Border.all(
-                                    color:
-                                        barindex == 2 ? torquise : transparent,
-                                    width: 3.5),
-                                image: DecorationImage(
-                                    image:
-                                        const AssetImage('assets/img/logo.png'),
-                                    fit: BoxFit.contain)))),
-                    InkWell(
-                        onTap: () {
-                          setState(() {
-                            barindex = 3;
-                          });
-                        },
-                        child: Container(
-                            width: size.width * 0.15,
-                            height: double.infinity,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.rectangle,
-                                border: Border(
-                                    top: BorderSide(
-                                        color: barindex == 3
-                                            ? torquise
-                                            : transparent, ////////////////
-                                        width: 4))),
-                            child: Padding(
-                                padding: barindex == 3
-                                    ? EdgeInsets.all(size.height * 0.008)
-                                    : EdgeInsets.all(size.height * 0.015),
-                                child: barindex == 3
-                                    ? Image.asset('assets/img/icondua.png')
-                                    : Image.asset('assets/img/graydua.png')))),
-                    InkWell(
-                        onTap: () {
-                          setState(() {
-                            barindex = 4;
-                          });
-                        },
-                        child: Container(
-                            width: size.width * 0.15,
-                            height: double.infinity,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.rectangle,
-                                border: Border(
-                                    top: BorderSide(
-                                        color: barindex == 4
-                                            ? torquise
-                                            : transparent,
-                                        width: 4))),
-                            child: Padding(
-                              padding: barindex == 4
-                                  ? EdgeInsets.all(size.height * 0.003)
-                                  : EdgeInsets.all(size.height * 0.01),
-                              child: sgender == 'Girl'
-                                  ? barindex == 4
-                                      ? Image.asset('assets/img/girl.png')
-                                      : Image.asset('assets/img/graygirl.png')
-                                  : barindex == 4
-                                      ? Image.asset('assets/img/boy.png')
-                                      : Image.asset('assets/img/grayboy.png'),
-                            )))
-                  ]))),
+        preferredSize: Size.fromHeight(size.height * 0.1),
+        child: MyAppBar(index: selectedIndex), // pass the selected index if needed
+      ),
+      body: PageView(
+        controller: _pageController,
+        onPageChanged: onPageChanged,
+        children: pages,
+      ),
+      bottomNavigationBar: Container(
+        height: size.height * 0.08,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.grey.withOpacity(0.1),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _buildNavItem(
+              index: 0,
+              selectedIcon: 'assets/img/iconquran.png',
+              unselectedIcon: 'assets/img/grayquran.png',
+            ),
+            _buildNavItem(
+              index: 1,
+              selectedIcon: 'assets/img/iconhadith.png',
+              unselectedIcon: 'assets/img/grayhadith.png',
+            ),
+            _buildCenterNavItem(
+              index: 2,
+              image: 'assets/img/logo.png',
+            ),
+            _buildNavItem(
+              index: 3,
+              selectedIcon: 'assets/img/icondua.png',
+              unselectedIcon: 'assets/img/graydua.png',
+            ),
+            _buildNavItem(
+              index: 4,
+              // For the last item, you can switch the image based on a condition (e.g., sgender)
+              selectedIcon: sgender == 'Girl'
+                  ? 'assets/img/girl.png'
+                  : 'assets/img/boy.png',
+              unselectedIcon: sgender == 'Girl'
+                  ? 'assets/img/graygirl.png'
+                  : 'assets/img/grayboy.png',
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-//   Padding myBottomBar(Size size, int barindex) {
-//     return ;
-//   }
-// }
+  // Widget for normal navigation items.
+  Widget _buildNavItem({
+    required int index,
+    required String selectedIcon,
+    required String unselectedIcon,
+  }) {
+    Size size = MediaQuery.of(context).size;
+    return InkWell(
+      onTap: () => onItemTapped(index),
+      child: Container(
+        width: size.width * 0.15,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          border: Border(
+            top: BorderSide(
+              color: selectedIndex == index ? torquise : transparent,
+              width: 4,
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: selectedIndex == index
+              ? EdgeInsets.zero
+              : EdgeInsets.all(size.height * 0.008),
+          child: Image.asset(
+            selectedIndex == index ? selectedIcon : unselectedIcon,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Widget for the center navigation item.
+  Widget _buildCenterNavItem({
+    required int index,
+    required String image,
+  }) {
+    Size size = MediaQuery.of(context).size;
+    return InkWell(
+      onTap: () => onItemTapped(index),
+      child: Container(
+        width: size.width * 0.18,
+        height: size.width * 0.18,
+        decoration: BoxDecoration(
+          color: white,
+          borderRadius: BorderRadius.circular(500),
+          border: Border.all(
+            color: selectedIndex == index ? torquise : transparent,
+            width: 3.5,
+          ),
+          image: DecorationImage(
+            image: AssetImage(image),
+            fit: BoxFit.contain,
+          ),
+        ),
+      ),
+    );
+  }
 }

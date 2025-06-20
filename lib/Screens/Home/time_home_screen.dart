@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:adhan/adhan.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../Models/hadith_data.dart';
 import '../QasrulMuslim/calendar.dart';
 import '../QasrulMuslim/compass.dart';
 import '../../constants.dart';
 import '../QasrulMuslim/fav_words.dart';
+import '../Settings/prayer_timings.dart';
 
 class TimeHomeScreen extends StatefulWidget {
   const TimeHomeScreen({super.key});
@@ -15,26 +20,61 @@ class TimeHomeScreen extends StatefulWidget {
 }
 
 class _TimeHomeScreenState extends State<TimeHomeScreen> {
-  getCurrentCoord() async {
-    lat != null && long != null
-        ? setState(() {
-            myCoordinates = Coordinates(lat!, long!);
+  Future<void> getCurrentCoord() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String? madhab = prefs.getString('madhab');
 
-            // myCoordinates = Coordinates(24.7136, 46.6753);
-            params = CalculationMethod.umm_al_qura.getParameters();
-            params.madhab = Madhab.hanafi;
-            prayerTimes = PrayerTimes.today(myCoordinates, params);
-          })
-        : getLoc();
+    if (lat == null || long == null) {
+      await getLoc(); // Ensure location is fetched first
+    }
+
+    if (lat != null && long != null) {
+      myCoordinates = Coordinates(lat!, long!);
+      params = CalculationMethod.umm_al_qura.getParameters();
+      params.madhab = (madhab == 'shafi') ? Madhab.shafi : Madhab.hanafi;
+
+      setState(() {
+        prayerTimes = PrayerTimes.today(myCoordinates, params);
+      });
+
+      debugPrint("Prayer times updated successfully");
+    } else {
+      debugPrint("Location not available. Check GPS permissions.");
+    }
   }
 
+
+
+  Madhab selectedMadhab = Madhab.hanafi;
+  Timer? _timer;
   @override
   void initState() {
     super.initState();
+    _prefetchHadithData();
+    // Load user preferences and update prayer times
+    _loadMadhabPreference();
+
+    // Set a timer to update time left every second
+    _timer = Timer.periodic(Duration(seconds: 1), (Timer t) {
+      if (mounted) {
+        setState(() {}); // Trigger UI update
+      }
+    });
+  }
+  Future<void> _prefetchHadithData() async {
+    await HadithRepository.prefetchAllHadithData();
+  }
+
+
+  Future<void> _loadMadhabPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+    String madhab = prefs.getString('madhab') ?? 'hanafi'; // Default to Hanafi
+
+    setState(() {
+      selectedMadhab = (madhab == 'shafi') ? Madhab.shafi : Madhab.hanafi;
+    });
+
     getCurrentCoord();
-    timeLeft();
-    upcomingPrayer();
-    timeforcurrentPrayer();
   }
 
   List<String> getPrayer() {
@@ -52,45 +92,93 @@ class _TimeHomeScreenState extends State<TimeHomeScreen> {
   }
 
   String upcomingPrayer() {
-    String prayer = '';
-
-    if (prayerTimes.currentPrayer().toString().contains('isha') &&
-        DateTime.now().isBefore(prayerTimes.fajr)) {
-      prayer = 'Fajr';
-    } else if (DateTime.now().isAfter(prayerTimes.sunrise) &&
-        DateTime.now().isBefore(prayerTimes.dhuhr)) {
-      prayer = 'Dhuhr';
-    } else {
-      prayer = prayerTimes.nextPrayer().toString().split('.').last.capitalize();
+    if (prayerTimes == null) {
+      return "Loading..."; // Prevents 'None' if prayerTimes is not yet set
     }
-    return prayer;
+
+    final now = DateTime.now();
+    final nextPrayer = prayerTimes.nextPrayer();
+
+    if (nextPrayer == null || now.isAfter(prayerTimes.isha)) {
+      return "Fajr"; // Show Fajr as the next prayer after Isha
+    }
+
+    return nextPrayer.toString().split('.').last.capitalize();
   }
+
+
+
 
   String currentPrayer() {
-    return prayerTimes.currentPrayer().toString().split('.').last.capitalize();
+    final now = DateTime.now();
+    final currentPrayer = prayerTimes.currentPrayer();
+
+    if (currentPrayer != null && currentPrayer != Prayer.none) {
+      return currentPrayer.toString().split('.').last.capitalize();
+    }
+
+    // Ensure Isha is assigned from Isha time to Fajr time
+    if ((now.isAfter(prayerTimes.isha) && now.hour >= 0) || now.isBefore(prayerTimes.fajr)) {
+      return "Isha";
+    }
+
+    return "None";
   }
+
+
 
   String timeforcurrentPrayer() {
-    return "prayerTimes.timeForPrayer().toString().split('.').last.capitalize()";
+    final currentPrayer = prayerTimes.currentPrayer();
+    if (currentPrayer != null) {
+      return DateFormat.jm().format(prayerTimes.timeForPrayer(currentPrayer)!);
+    }
+    return "No active prayer";
   }
 
-  timeLeft() {
-    DateTime a = prayerTimes.maghrib;
-    DateTime b = DateTime.now();
 
-    Duration dif = a.difference(b);
-    String time = printDuration(dif);
-    return time;
+  String timeLeft() {
+    if (prayerTimes == null) {
+      return "Calculating...";
+    }
+
+    DateTime now = DateTime.now();
+    DateTime? nextPrayerTime;
+
+    if (now.isBefore(prayerTimes.fajr)) {
+      nextPrayerTime = prayerTimes.fajr;
+    } else if (now.isBefore(prayerTimes.sunrise)) {
+      nextPrayerTime = prayerTimes.sunrise;
+    } else if (now.isBefore(prayerTimes.dhuhr)) {
+      nextPrayerTime = prayerTimes.dhuhr;
+    } else if (now.isBefore(prayerTimes.asr)) {
+      nextPrayerTime = prayerTimes.asr;
+    } else if (now.isBefore(prayerTimes.maghrib)) {
+      nextPrayerTime = prayerTimes.maghrib;
+    } else if (now.isBefore(prayerTimes.isha)) {
+      nextPrayerTime = prayerTimes.isha;
+    } else {
+      // After Isha, set next prayer to Fajr the next day
+      nextPrayerTime = prayerTimes.fajr.add(Duration(days: 1));
+    }
+
+    Duration? difference = nextPrayerTime?.difference(now);
+    return printDuration(difference!);
   }
+
+
+
+
+
 
   String printDuration(Duration duration) {
     String negativeSign = duration.isNegative ? '-' : '';
     String twoDigits(int n) => n.toString().padLeft(2, "0");
     String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60).abs());
-    // String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60).abs());
-    return "$negativeSign${twoDigits(duration.inHours)}:$twoDigitMinutes";
-    // :$twoDigitSeconds
+    String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60).abs());
+
+    return "$negativeSign${twoDigits(duration.inHours)}:$twoDigitMinutes:$twoDigitSeconds";
   }
+
 
   final names = ['Fajr', 'Sunrise', 'Duhr', 'Asr', 'Magrib', 'Isha', 'Tahajud'];
   @override
@@ -277,7 +365,7 @@ class _TimeHomeScreenState extends State<TimeHomeScreen> {
                 child: Align(
                   alignment: Alignment.topLeft,
                   child: Text(
-                    'Prayer Timimgs , $placeUser',
+                    'Prayer Timings',
                     style: TextStyle(fontSize: size.width * 0.05),
                   ),
                 ),

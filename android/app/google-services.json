@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "471716040364",
+    "project_id": "quranic-words-d8dac",
+    "storage_bucket": "quranic-words-d8dac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:471716040364:android:380a1cc4b3328930219909",
+        "android_client_info": {
+          "package_name": "com.quranic_words.quranic_words"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBvyPWkNW-lukyCMC1K0BfjFuMwqpZeFxs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

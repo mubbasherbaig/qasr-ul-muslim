@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
-import '../../Compass/location_indicator.dart';
+import 'package:permission_handler/permission_handler.dart';
 import '../../Compass/qibla_compass.dart';
 import '../../constants.dart';
 
@@ -12,7 +12,31 @@ class CompassScreen extends StatefulWidget {
 }
 
 class _CompassScreenState extends State<CompassScreen> {
-  final _deviceSupport = FlutterQiblah.androidDeviceSensorSupport();
+  late Future<bool> _deviceSupport;
+
+  @override
+  void initState() {
+    super.initState();
+    _deviceSupport = _initializeSensorSupport();
+  }
+
+  Future<bool> _initializeSensorSupport() async {
+    try {
+      var status = await Permission.location.request();
+      if (status.isDenied || status.isPermanentlyDenied) {
+        debugPrint("Location permission denied!");
+        return false;
+      }
+
+      final bool? support = await FlutterQiblah.androidDeviceSensorSupport();
+      debugPrint("Sensor support: $support");
+
+      return support ?? false; // Default to false if null
+    } catch (e) {
+      debugPrint("Error initializing sensor: $e");
+      return false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,32 +49,27 @@ class _CompassScreenState extends State<CompassScreen> {
           'Qibla Finder',
           style: TextStyle(color: black, fontWeight: FontWeight.bold),
         ),
-        leading: InkWell(
-          onTap: () {
-            Navigator.pop(context);
-          },
-          child: Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Icon(Icons.arrow_back),
-          ),
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back),
         ),
       ),
-      body: FutureBuilder(
+      body: FutureBuilder<bool>(
         future: _deviceSupport,
-        builder: (_, AsyncSnapshot<bool?> snapshot) {
+        builder: (_, AsyncSnapshot<bool> snapshot) {
+          debugPrint("FutureBuilder snapshot: ${snapshot.connectionState}, data: ${snapshot.data}");
+
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingIndicator();
+            return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(
-              child: Text("Error: ${snapshot.error.toString()}"),
-            );
+            debugPrint("Error: ${snapshot.error}");
+            return const Center(child: Text("Error: Sensor not available"));
           }
-
-          if (snapshot.data!) {
+          if (snapshot.data == true) {
             return const QiblahCompass();
           } else {
-            return const Text('');
+            return const Center(child: Text('Device does not support Qiblah Compass.'));
           }
         },
       ),

@@ -1,0 +1,2 @@
+D:/flutter_apps/quranic_words/android/app/.cxx/Debug/1m475p11/arm64-v8a/CMakeFiles/edit_cache.dir
+D:/flutter_apps/quranic_words/android/app/.cxx/Debug/1m475p11/arm64-v8a/CMakeFiles/rebuild_cache.dir

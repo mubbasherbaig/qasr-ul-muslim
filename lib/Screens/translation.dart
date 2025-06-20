@@ -12,9 +12,9 @@ class SurahTranslation extends StatefulWidget {
   List<dynamic> file;
   SurahTranslation(
       {super.key,
-      required this.surahNo,
-      required this.color,
-      required this.file});
+        required this.surahNo,
+        required this.color,
+        required this.file});
 
   @override
   State<SurahTranslation> createState() => _SurahTranslationState();
@@ -49,7 +49,7 @@ class _SurahTranslationState extends State<SurahTranslation> {
         elevation: 0,
         centerTitle: true,
         title:
-            Text('${widget.surahNo} - ${quran.getSurahName(widget.surahNo)}'),
+        Text('${widget.surahNo} - ${quran.getSurahName(widget.surahNo)}'),
         actions: [
           IconButton(
               onPressed: () async {
@@ -205,7 +205,7 @@ class _SurahTranslationState extends State<SurahTranslation> {
                                         : widget.file[i]["words"][j]["english"],
                                     textAlign: TextAlign.right,
                                     style:
-                                        TextStyle(fontSize: 20, color: black)),
+                                    TextStyle(fontSize: 20, color: black)),
                                 trailing: Text(
                                     ':   ${widget.file[i]["words"][j]["arabic"]}',
                                     style: TextStyle(

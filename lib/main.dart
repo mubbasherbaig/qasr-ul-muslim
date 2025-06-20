@@ -1,15 +1,52 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hive_flutter/adapters.dart';
 import 'package:quranic_words/Screens/welcom.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:device_preview/device_preview.dart';
 import 'constants.dart';
+import 'hive_data/allah_name.dart';
+import 'hive_data/azkar.dart';
+import 'hive_data/dua_category.dart';
+import 'hive_data/dua_item.dart';
+import 'hive_data/hadith_data.dart';
+import 'hive_data/prayer_step.dart';
+import 'hive_data/rabana_dua.dart';
+import 'hive_data/rabi_dua.dart';
+import 'hive_data/wudu_data.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
+  await Hive.initFlutter();
+
+// Register Hive adapters for each model
+  Hive.registerAdapter(AzkarAdapter());
+  Hive.registerAdapter(RabanaDuaAdapter());
+  Hive.registerAdapter(PrayerStepAdapter());
+  Hive.registerAdapter(AllahNameAdapter());
+  Hive.registerAdapter(DuaCategoryAdapter());
+  Hive.registerAdapter(DuaItemAdapter());
+  Hive.registerAdapter(HadithAdapter());
+  Hive.registerAdapter(WuduDataAdapter());
+  Hive.registerAdapter(WuduStepAdapter());
+  Hive.registerAdapter(WuduDuaAdapter());
+  Hive.registerAdapter(RabiDuaAdapter());
+
+  await Hive.openBox<Azkar>('azkar_data');
+  await Hive.openBox<RabanaDua>('rabana_duas');
+  await Hive.openBox<PrayerStep>('prayer_steps');
+  await Hive.openBox<AllahName>('names_of_allah');
+  await Hive.openBox<DuaCategory>('dua_categories');
+  await Hive.openBox<DuaItem>('dua_list');
+  await Hive.openBox('hadith_data');
+  await Hive.openBox('hadith_surah_data');
+  await Hive.openBox('wudu_data');
+  await Hive.openBox<RabiDua>('rabi_duas');
+
   getLoc();
   // getAdress();
-  // await Firebase.initializeApp();
   await SystemChrome.setPreferredOrientations(
     [DeviceOrientation.portraitUp],
   );

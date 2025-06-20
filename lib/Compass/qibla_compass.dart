@@ -3,283 +3,154 @@ import 'dart:math' show pi;
 import 'package:flutter/material.dart';
 import 'package:flutter_qiblah/flutter_qiblah.dart';
 import 'package:geolocator/geolocator.dart';
-import '../../constants.dart';
-import 'err_loading.dart';
-import 'location_indicator.dart';
+import 'package:geocoding/geocoding.dart';
 
 class QiblahCompass extends StatefulWidget {
-  const QiblahCompass({super.key});
+  const QiblahCompass({Key? key}) : super(key: key);
 
   @override
-  _QiblahCompassState createState() => _QiblahCompassState();
+  State<QiblahCompass> createState() => _QiblahCompassState();
 }
 
 class _QiblahCompassState extends State<QiblahCompass> {
-  final _locationStreamController =
-      StreamController<LocationStatus>.broadcast();
-
-  get stream => _locationStreamController.stream;
+  late final StreamSubscription<QiblahDirection> _sub;
+  double? _heading;
+  double? _qiblah;
+  bool   _aligned = false;
+  String _addr    = 'Fetching location…';
 
   @override
   void initState() {
-    _checkLocationStatus();
     super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      alignment: Alignment.center,
-      padding: const EdgeInsets.all(8.0),
-      child: StreamBuilder(
-        stream: stream,
-        builder: (context, AsyncSnapshot<LocationStatus> snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LoadingIndicator();
-          }
-          if (snapshot.data!.enabled == true) {
-            switch (snapshot.data!.status) {
-              case LocationPermission.always:
-              case LocationPermission.whileInUse:
-                return const QiblahCompassWidget();
-
-              case LocationPermission.denied:
-                return LocationErrorWidget(
-                  error: "Location service permission denied",
-                  callback: _checkLocationStatus,
-                );
-              case LocationPermission.deniedForever:
-                return LocationErrorWidget(
-                  error: "Location service Denied Forever !",
-                  callback: _checkLocationStatus,
-                );
-              // case GeolocationStatus.unknown:
-              //   return LocationErrorWidget(
-              //     error: "Unknown Location service error",
-              //     callback: _checkLocationStatus,
-              //   );
-              default:
-                return Container();
-            }
-          } else {
-            return LocationErrorWidget(
-              error: "Please enable Location service",
-              callback: _checkLocationStatus,
-            );
-          }
-        },
-      ),
-    );
-  }
-
-  Future<void> _checkLocationStatus() async {
-    final locationStatus = await FlutterQiblah.checkLocationStatus();
-    if (locationStatus.enabled &&
-        locationStatus.status == LocationPermission.denied) {
-      await FlutterQiblah.requestPermissions();
-      final s = await FlutterQiblah.checkLocationStatus();
-      _locationStreamController.sink.add(s);
-    } else {
-      _locationStreamController.sink.add(locationStatus);
-    }
+    _initLocation();
+    _sub = FlutterQiblah.qiblahStream.listen(_onQiblah);
   }
 
   @override
   void dispose() {
-    super.dispose();
-    _locationStreamController.close();
+    _sub.cancel();
     FlutterQiblah().dispose();
+    super.dispose();
   }
-}
 
-class QiblahCompassWidget extends StatelessWidget {
-  const QiblahCompassWidget({super.key});
+  void _onQiblah(QiblahDirection d) {
+    final h = d.direction;
+    final q = d.qiblah;
+
+    // shortest angular distance
+    double diff = (h - q).abs();
+    if (diff > 180) diff = 360 - diff;
+    final aligned = diff <= 5.0; // tolerance
+
+    setState(() {
+      _heading = h;
+      _qiblah  = q;
+      _aligned = aligned;
+    });
+  }
+
+  Future<void> _initLocation() async {
+    final st = await FlutterQiblah.checkLocationStatus();
+    if (!st.enabled || st.status == LocationPermission.denied) {
+      await FlutterQiblah.requestPermissions();
+    }
+
+    try {
+      final p  = await Geolocator.getCurrentPosition();
+      final pm = await placemarkFromCoordinates(p.latitude, p.longitude);
+      setState(() => _addr = '${pm.first.locality}, ${pm.first.country}');
+    } catch (_) {
+      setState(() => _addr = 'Location not found');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
+    // until we have readings, show loader
+    if (_heading == null || _qiblah == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
-    return StreamBuilder(
-      stream: FlutterQiblah.qiblahStream,
-      builder: (_, AsyncSnapshot<QiblahDirection> snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const LoadingIndicator();
-        }
+    return Scaffold(
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          // ─── KAABA ICON ───────────────────────────────────────
+          Image.asset(
+            'assets/img/kaaba.png',
+            width: 64,
+            height: 64,
+          ),
+          const SizedBox(height: 12),
 
-        final qiblahDirection = snapshot.data!;
 
-        return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    SizedBox(
-                      height: size.height * 0.1,
+          // ─── COMPASS DIAL + NEEDLE + CENTER DOT ──────────────
+          Stack(alignment: Alignment.center, children: [
+            Transform.rotate(
+              angle: -_heading! * pi / 180,
+              child: Image.asset(
+                'assets/img/compass.png',
+                width: MediaQuery.of(context).size.width * 0.8,
+              ),
+            ),
+            Transform.rotate(
+              angle: -_qiblah! * pi / 180,
+              child: Image.asset(
+                'assets/img/needle.png',
+                width: MediaQuery.of(context).size.width * 0.75,
+                color: _aligned ? Colors.green : Colors.red,
+                colorBlendMode: BlendMode.srcIn,
+              ),
+            ),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: _aligned ? Colors.green : Colors.white,
+                border: Border.all(color: Colors.black54, width: 1.5),
+              ),
+            ),
+          ]),
+
+          const SizedBox(height: 24),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24),
+            child: Text(
+              'Rotate your phone until the needle aligns with the Kaaba',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 16, color: Colors.black87),
+            ),
+          ),
+
+          const SizedBox(height: 32),
+          // ─── LOCATION DISPLAY ───────────────────────────────
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.teal, width: 1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _addr,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 15),
                     ),
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Transform.rotate(
-                          angle: (qiblahDirection.direction * (pi / 180) * -1),
-                          child: Image.asset(
-                            'assets/img/compass.png',
-                            width: size.width * 0.85,
-                          ),
-                        ),
-                        Transform.rotate(
-                          angle: (qiblahDirection.qiblah * (pi / 180) * -1),
-                          alignment: Alignment.center,
-                          child: Image.asset(
-                            'assets/img/needle.png',
-                            width: size.width * 0.8,
-                          ),
-                        ),
-                        Positioned(
-                          child: Align(
-                            alignment: Alignment.center,
-                            child: Container(
-                              width: size.width * 0.2,
-                              height: size.width * 0.2,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: torquise,
-                                border: Border.all(
-                                  color: white,
-                                  width: 4,
-                                ),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(16.0),
-                                child: Image.asset(
-                                  'assets/img/logo1.png',
-                                  width: size.width * 0.8,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        SizedBox(
-                          height: size.height * 0.1,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: size.width * 0.01),
-                            child: Text(
-                              'showtoKaba',
-                              style: TextStyle(color: Colors.grey),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          child: Container(
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              border: Border.all(color: torquise, width: 1),
-                              borderRadius: BorderRadius.circular(7.0),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(
-                                    placeUser!,
-                                    style: TextStyle(
-                                      color: black,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  color: torquise,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(12.0),
-                                    child: Image.asset(
-                                      geoIcon,
-                                      width: 35,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                )));
-
-        // return Stack(
-        //   alignment: Alignment.center,
-        //   children: [
-        //     Transform.rotate(
-        //       angle: (qiblahDirection.direction * (pi / 180) * -1),
-        //       child: Image.asset(
-        //         'assets/img/compass.png',
-        //         width: size.width * 0.8,
-        //       ),
-        //     ),
-        // Transform.rotate(
-        //   angle: (qiblahDirection.qiblah * (pi / 180) * -1),
-        //   alignment: Alignment.center,
-        //   child: Image.asset(
-        //     'assets/img/needle.png',
-        //     width: size.width * 0.8,
-        //   ),
-        // ),
-        //     Positioned(
-        //       child: Align(
-        //         alignment: Alignment.center,
-        //         child: Container(
-        //           width: size.width * 0.2,
-        //           height: size.width * 0.2,
-        //           decoration: BoxDecoration(
-        //             shape: BoxShape.circle,
-        //             color: accentgreen,
-        //             border: Border.all(
-        //               color: white,
-        //               width: 4,
-        //             ),
-        //           ),
-        // child: Padding(
-        //   padding: const EdgeInsets.all(16.0),
-        //   child: Image.asset(
-        //     'assets/img/logo1.png',
-        //     width: size.width * 0.8,
-        //   ),
-        // ),
-        //         ),
-        //       ),
-        //     ),
-        //   ],
-        // );
-
-        // return Stack(
-        //   alignment: Alignment.center,
-        //   children: <Widget>[
-        //     Transform.rotate(
-        //       angle: (qiblahDirection.direction * (pi / 180) * -1),
-        //       child: _compassSvg,
-        //     ),
-        //     Transform.rotate(
-        //       angle: (qiblahDirection.qiblah * (pi / 180) * -1),
-        //       alignment: Alignment.center,
-        //       child: _needleSvg,
-        //     ),
-        //     // Positioned(
-        //     //   bottom: 8,
-        //     //   child: Text("${qiblahDirection.offset.toStringAsFixed(3)}°"),
-        //     // )
-        //   ],
-        // );
-      },
+                  ),
+                  const Icon(Icons.my_location, color: Colors.teal),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -3,6 +3,10 @@ import 'package:quranic_words/Screens/Settings/listtype_setting.dart';
 import 'package:quranic_words/Screens/Settings/settings.dart';
 import 'package:quranic_words/Screens/Settings/translation_lang.dart';
 import 'package:quranic_words/constants.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../Settings/adhan_alarm.dart';
+import '../Settings/prayer_timings.dart';
 
 class SettingsHomeScreen extends StatefulWidget {
   const SettingsHomeScreen({super.key});
@@ -12,6 +16,30 @@ class SettingsHomeScreen extends StatefulWidget {
 }
 
 class _SettingsHomeScreenState extends State<SettingsHomeScreen> {
+
+  bool isHanafi = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadPrayerMethod();
+  }
+
+  Future<void> loadPrayerMethod() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      isHanafi = prefs.getBool('isHanafi') ?? true; // Default to Hanafi
+    });
+  }
+
+  Future<void> togglePrayerMethod(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      isHanafi = value;
+    });
+    await prefs.setBool('isHanafi', isHanafi);
+  }
+
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
@@ -106,6 +134,47 @@ class _SettingsHomeScreenState extends State<SettingsHomeScreen> {
                       ),
                       tileColor: listpink.withOpacity(0.08),
                       title: Text('Change Translation Language'),
+                      trailing: Icon(Icons.arrow_forward_ios_rounded),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => MadhabSelectionScreen()));
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(width: 1, color: Colors.blue.withOpacity(0.7))),
+                    child: ListTile(
+                      leading: Icon(Icons.settings, color: Colors.blue),
+                      title: Text('Select Prayer Madhab'),
+                      tileColor: Colors.blue.withOpacity(0.08),
+                      trailing: Icon(Icons.arrow_forward_ios_rounded),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 10),
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) => AdhanAlarmSettingsScreen()));
+                  },
+                  child: Container(
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                            width: 1, color: Colors.green.withOpacity(0.7))),
+                    child: ListTile(
+                      leading: Icon(Icons.alarm, color: Colors.green),
+                      title: Text('Adhan Alarm Settings'),
+                      tileColor: Colors.green.withOpacity(0.08),
                       trailing: Icon(Icons.arrow_forward_ios_rounded),
                     ),
                   ),

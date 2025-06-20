@@ -108,7 +108,7 @@ class _LevelThreeState extends State<LevelThree> {
                                     builder: (context) => liststyle == 'Swipe'
                                         ? LiquidScreen(
                                             urduheading: threeTopics[i].topic,
-                                            englishheading: threeTopics[i].eng,
+                                            englishheading: threeTopics[i].eng, names: wordFiles3[i],
                                           )
                                         : ScrollList(
                                             urduheading: threeTopics[i].topic,

@@ -109,7 +109,7 @@ class _LevelOneState extends State<LevelOne> {
                                           ? LiquidScreen(
                                               urduheading: quranTopics[i].topic,
                                               englishheading:
-                                                  quranTopics[i].eng,
+                                                  quranTopics[i].eng, names: wordFiles1[i],
                                             )
                                           : ScrollList(
                                               urduheading: quranTopics[i].topic,

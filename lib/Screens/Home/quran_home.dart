@@ -79,9 +79,7 @@ class _QuranHomeScreenState extends State<QuranHomeScreen> {
                       context,
                       MaterialPageRoute(
                           builder: (context) => const Qaida(
-                                title: 'Noorani Qaida',
-                                path:
-                                    'assets/file/noorani-qaidah-color-coded-urdu-pdf.pdf',
+                                title: 'Noorani Qaida', path: 'assets/file/noorani-qaidah-color-coded-urdu-pdf.pdf',
                               )),
                     );
                   },
@@ -103,8 +101,7 @@ class _QuranHomeScreenState extends State<QuranHomeScreen> {
                       MaterialPageRoute(
                           builder: (context) => const Qaida(
                                 title: 'Quran (15 lines)',
-                                path:
-                                    'assets/file/quran-kingfahad_compressed.pdf',
+                                path: 'assets/file/quran-kingfahad_compressed.pdf',
                               )),
                     );
                   },

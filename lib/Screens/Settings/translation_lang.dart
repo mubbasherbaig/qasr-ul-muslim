@@ -18,7 +18,7 @@ class _LanguageState extends State<Language> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Word by Word 30 Para'),
+        title: const Text('Select Language'),
         centerTitle: true,
       ),
       body: Padding(

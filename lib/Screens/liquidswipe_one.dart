@@ -43,8 +43,9 @@ import '../Models_lvl2/adjectives_data.dart';
 // ignore: must_be_immutable
 class LiquidScreen extends StatefulWidget {
   String urduheading, englishheading;
+  final List<dynamic> names;
   LiquidScreen(
-      {super.key, required this.urduheading, required this.englishheading});
+      {super.key, required this.urduheading, required this.englishheading, required this.names});
 
   @override
   State<LiquidScreen> createState() => _LiquidScreenState();
@@ -53,6 +54,11 @@ class LiquidScreen extends StatefulWidget {
 class _LiquidScreenState extends State<LiquidScreen> {
   @override
   Widget build(BuildContext context) {
+    if (widget.names.isEmpty) {
+      return Scaffold(
+        body: Center(child: CircularProgressIndicator()), // Show loading spinner
+      );
+    }
     return LiquidSwipe(
       pages: [
         //Demostrative pronoun
@@ -494,18 +500,36 @@ class _LiquidScreenState extends State<LiquidScreen> {
 
         //allah
         if (widget.urduheading.compareTo('اللہ تعالٰی کی صفات') == 0)
-          for (int i = 0; i < allah.length; i++)
+          for (int i = 0; i < widget.names.length; i++)
             WordDetail(
               urduheading: 'اللہ تعالٰی کی صفات',
               engheading: 'Attributes of Allah',
               subheading: '',
-              color: colors[i],
+              color: colors[i % colors.length], // ✅ Prevents index errors
               n: '${i + 1} + 2',
-              name: allah[i]["name"],
-              urdu: allah[i]["urdu"],
-              eng: allah[i]["english"],
+              name: widget.names[i]["name"], // ✅ Firestore data
+              urdu: widget.names[i]["urdu"],
+              eng: widget.names[i]["english"],
               g: '',
             ),
+
+        if (widget.urduheading.compareTo('صبح و شام اذکار') == 0)
+          for (int i = 0; i < widget.names.length; i++)
+            WordDetail(
+              urduheading: 'صبح و شام اذکار',
+              engheading: 'Morning & Evening Azkar',
+              subheading: '',
+              color: colors[i % colors.length], // ✅ Cycle through colors
+              n: '${i + 1}',
+
+              // ✅ Correctly extract data from the map
+              name: widget.names[i]["arabic"] ?? "",
+              urdu: widget.names[i]["urdu"] ?? "",
+              eng: widget.names[i]["english"] ?? "",
+              g: widget.names[i]["repeats"] ?? "",
+            ),
+
+
 
         //nabi
         if (widget.urduheading.compareTo('نبی ﷺ کی صفات') == 0)

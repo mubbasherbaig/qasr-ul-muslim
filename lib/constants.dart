@@ -457,6 +457,52 @@ List surahColor = [
   listblue,
 ];
 
+List duaColor = [
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+  listpink,
+  listorange,
+  listGreen,
+  listpurple,
+  listred,
+  listblue,
+];
+const int startSurahNumber = 78;
+
 List<List<dynamic>> surahfiles = [
   naba,
   naziat,
@@ -530,7 +576,7 @@ List<List<dynamic>> wordFiles2 = [
   relatives,
   deeds,
   blessings,
-  allah,
+  // allah,
   adjectives,
   signs
 ];
@@ -586,44 +632,53 @@ Future<bool> hasNetwork() async {
 LocationData? currentPosition;
 Location location = Location();
 
-getLoc() async {
+Future<void> getLoc() async {
   bool serviceEnabled;
   PermissionStatus permissionGranted;
 
+  // Check if location service is enabled
   serviceEnabled = await location.serviceEnabled();
   if (!serviceEnabled) {
     serviceEnabled = await location.requestService();
     if (!serviceEnabled) {
+      print("Location service is disabled.");
       return;
     }
   }
 
+  // Check and request permission
   permissionGranted = await location.hasPermission();
   if (permissionGranted == PermissionStatus.denied) {
     permissionGranted = await location.requestPermission();
     if (permissionGranted != PermissionStatus.granted) {
+      print("Location permission denied.");
       return;
     }
   }
 
-  currentPosition = await location.getLocation();
-  lat = currentPosition!.latitude!;
-  long = currentPosition!.longitude!;
+  // Get the current location
+  LocationData? currentPosition = await location.getLocation();
+  if (currentPosition.latitude == null || currentPosition.longitude == null) {
+    print("Failed to get location.");
+    return;
+  }
 
+  // Update latitude and longitude
+  lat = currentPosition.latitude!;
+  long = currentPosition.longitude!;
+
+  // Save location to SharedPreferences
   SharedPreferences prefs = await SharedPreferences.getInstance();
+  await prefs.setDouble("Qlat", lat!);
+  await prefs.setDouble("Qlong", long!);
 
-  // lat != null && lat != 0
-  //     ?
-  prefs.setDouble("Qlat", currentPosition!.latitude!);
-  // : getLoc();
+  print('Location updated: Lat=$lat, Long=$long');
 
-  // long != null && long != 0
-  //     ?
-  prefs.setDouble("Qlong", currentPosition!.longitude!);
-  // : getLoc();
-  print('hi  $lat + $long');
+  // Update the UI
+  // if (mounted) {
+  //   setState(() {});
+  // }
 }
-
 double kLat = 21.4225;
 double kLong = 39.8262;
 
