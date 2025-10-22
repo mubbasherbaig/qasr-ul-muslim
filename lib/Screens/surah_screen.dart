@@ -44,7 +44,8 @@ class _SurahScreenState extends State<SurahScreen> {
                               style: TextStyle(
                                   color: white,
                                   fontWeight: FontWeight.w800,
-                                  fontSize: size.width * 0.055)),
+                                  fontSize: size.width * 0.055)
+                          ),
                         ],
                       ),
                     ),
@@ -101,7 +102,8 @@ class _SurahScreenState extends State<SurahScreen> {
                           itemBuilder: (BuildContext context, int i) {
                             return InkWell(
                               onTap: () {
-                                print('Opening surah ${78 + i}, file length: ${surahfiles[i].length}');
+                                print(
+                                    'Opening surah ${78 + i}, file length: ${surahfiles[i].length}');
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
@@ -113,14 +115,12 @@ class _SurahScreenState extends State<SurahScreen> {
                                   ),
                                 );
                               },
-
                               child: Card(
                                 color: white,
                                 clipBehavior: Clip.antiAliasWithSaveLayer,
                                 elevation: 4,
                                 shadowColor: Colors.grey.withOpacity(0.5),
                                 child: Container(
-
                                   width: double.infinity,
                                   decoration: BoxDecoration(
                                     color: white,

@@ -50,10 +50,6 @@ class RabiCarouselScreen extends StatelessWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-
-                  // Surah & Ayat info
-
-
                   // Card containing the dua
                   Container(
                     padding: const EdgeInsets.all(20),

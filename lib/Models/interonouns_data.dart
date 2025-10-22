@@ -141,7 +141,7 @@ List<WordsData> internoun = [
     subheading: ' ',
     color: torquise,
     n: '3',
-    name: 'ھَل',
+    name: 'ھَلْ',
     urdu: 'کیا',
     eng: 'What',
     g: ' ',

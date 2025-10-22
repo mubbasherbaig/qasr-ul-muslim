@@ -20,7 +20,7 @@ List<WordsData> veg = [
     subheading: ' ',
     color: yellow,
     n: '2',
-    name: 'قِثَّاءٌ',
+    name: 'قِثَّآءٌ',
     urdu: 'کھیرا/ ککڑی',
     eng: 'Cucumber',
     g: ' ',

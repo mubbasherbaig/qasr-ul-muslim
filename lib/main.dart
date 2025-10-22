@@ -5,6 +5,11 @@ import 'package:hive_flutter/adapters.dart';
 import 'package:quranic_words/Screens/welcom.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:device_preview/device_preview.dart';
+
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+
 import 'constants.dart';
 import 'hive_data/allah_name.dart';
 import 'hive_data/azkar.dart';
@@ -16,8 +21,30 @@ import 'hive_data/rabana_dua.dart';
 import 'hive_data/rabi_dua.dart';
 import 'hive_data/wudu_data.dart';
 
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+FlutterLocalNotificationsPlugin();
+
+Future<void> initializeNotifications() async {
+  // Initialize timezone
+  tz.initializeTimeZones();
+
+  const AndroidInitializationSettings initializationSettingsAndroid =
+  AndroidInitializationSettings('@mipmap/ic_launcher');
+
+  const InitializationSettings initializationSettings =
+  InitializationSettings(
+    android: initializationSettingsAndroid,
+  );
+
+  await flutterLocalNotificationsPlugin.initialize(initializationSettings);
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await initializeNotifications();
+
+
   await Firebase.initializeApp();
   await Hive.initFlutter();
 

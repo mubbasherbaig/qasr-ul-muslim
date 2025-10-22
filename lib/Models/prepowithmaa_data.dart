@@ -130,7 +130,7 @@ List<WordsData> prepMaa = [
     subheading: ' ',
     color: yellow,
     n: '13',
-    name: 'کَأنَّمَا',
+    name: 'کَأَنَّمَا',
     urdu: ' گویا کہ جو',
     eng: 'As if',
     g: ' ',

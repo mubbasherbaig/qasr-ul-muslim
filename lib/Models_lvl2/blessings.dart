@@ -174,7 +174,7 @@ List<WordsData> blessings = [
     subheading: ' ',
     color: red,
     n: '6',
-    name: 'کَھُْفٌ',
+    name: 'کَھْفٌ',
     urdu: 'غار',
     eng: 'cave',
     g: ' ',

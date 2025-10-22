@@ -64,7 +64,7 @@ List<WordsData> fire = [
     subheading: ' ',
     color: red,
     n: '6',
-    name: 'اَلْحالمِیَةُ',
+    name: 'اَلْحامِیَةُ',
     urdu: 'دہکتی ہوئی',
     eng: 'Intensely hot',
     g: ' ',

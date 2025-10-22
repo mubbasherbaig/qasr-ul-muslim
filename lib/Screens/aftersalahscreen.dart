@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants.dart';
-import 'Settings/translation_lang.dart'; // Make sure this is imported
+import 'Settings/floating_counter.dart';
+import 'Settings/translation_lang.dart';
 
 class AfterSalahScreen extends StatefulWidget {
   final List<dynamic> steps;
@@ -22,11 +23,16 @@ class AfterSalahScreen extends StatefulWidget {
 
 class _AfterSalahScreenState extends State<AfterSalahScreen> {
   bool showUrdu = true;
+  int currentPage = 0;
+  Map<int, int> pageCounts = {};
+  PageController? _pageController;
 
   @override
   void initState() {
     super.initState();
+    _pageController = PageController();
     getUserData();
+    _loadCounts();
   }
 
   Future<void> getUserData() async {
@@ -35,6 +41,25 @@ class _AfterSalahScreenState extends State<AfterSalahScreen> {
     setState(() {});
   }
 
+  Future<void> _loadCounts() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    for (int i = 0; i < widget.steps.length; i++) {
+      pageCounts[i] = prefs.getInt('after_salah_count_$i') ?? 0;
+    }
+    setState(() {});
+  }
+
+  Future<void> _saveCount(int page, int count) async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('after_salah_count_$page', count);
+  }
+
+  void _onCountChanged(int page, int count) {
+    setState(() {
+      pageCounts[page] = count;
+    });
+    _saveCount(page, count);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -104,126 +129,142 @@ class _AfterSalahScreenState extends State<AfterSalahScreen> {
             ),
           ],
         ),
-        body: PageView.builder(
-          itemCount: azkarList.length,
-          itemBuilder: (context, index) {
-            final az = azkarList[index];
-            return Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
+        body: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: azkarList.length,
+              onPageChanged: (index) {
+                setState(() {
+                  currentPage = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                final az = azkarList[index];
+                return Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: const [
+                              BoxShadow(
+                                color: Colors.black26,
+                                blurRadius: 8,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (az['explanation']!.isNotEmpty)
-                              Text(
-                                '${az['explanation']}',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  fontFamily: 'NotoNastaliqUrdu',
-                                  color: Colors.brown,
-                                ),
-                              ),
-                            const SizedBox(height: 12),
-                            if (az['arabic']!.isNotEmpty)
-                              Text(
-                                az['arabic'],
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.orange,
-                                  fontFamily: 'Noor e Hina',
-                                ),
-                              ),
-                            const SizedBox(height: 12),
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (az['explanation']!.isNotEmpty)
+                                  Text(
+                                    '${az['explanation']}',
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontFamily: 'NotoNastaliqUrdu',
+                                      color: Colors.brown,
+                                    ),
+                                  ),
+                                const SizedBox(height: 12),
+                                if (az['arabic']!.isNotEmpty)
+                                  Text(
+                                    az['arabic'],
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.orange,
+                                      fontFamily: 'Noor e Hina',
+                                    ),
+                                  ),
+                                const SizedBox(height: 12),
 
-                            if (language == 'Urdu')
-                              Text(
-                                az['urduText'],
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  fontFamily: 'NotoNastaliqUrdu',
-                                  color: Colors.black87,
-                                ),
-                              ),
-                            if (language == 'English')
-                              Text(
-                                az['englishText'],
-                                textAlign: TextAlign.left,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontStyle: FontStyle.italic,
-                                  color: Colors.grey[700],
-                                ),
-                              ),
-                            const SizedBox(height: 12),
+                                if (language == 'Urdu')
+                                  Text(
+                                    az['urduText'],
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 22,
+                                      fontFamily: 'NotoNastaliqUrdu',
+                                      color: Colors.black87,
+                                    ),
+                                  ),
+                                if (language == 'English')
+                                  Text(
+                                    az['englishText'],
+                                    textAlign: TextAlign.left,
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontStyle: FontStyle.italic,
+                                      color: Colors.grey[700],
+                                    ),
+                                  ),
+                                const SizedBox(height: 12),
 
+                                if (showUrdu && az['repeats_urdu']!.isNotEmpty)
+                                  Text(
+                                    '${az['repeats_urdu']}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      color: Colors.teal,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                if (!showUrdu && az['repeats_english']!.isNotEmpty)
+                                  Text(
+                                    '${az['repeats_english']}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.teal,
+                                    ),
+                                  ),
+                                const SizedBox(height: 12),
 
-
-                            if (showUrdu && az['repeats_urdu']!.isNotEmpty)
-                              Text(
-                                '${az['repeats_urdu']}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.teal,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            if (!showUrdu && az['repeats_english']!.isNotEmpty)
-                              Text(
-                                '${az['repeats_english']}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  color: Colors.teal,
-                                ),
-                              ),
-                            const SizedBox(height: 12),
-
-                            if (az['reference']!.isNotEmpty)
-                              Text(
-                                '${az['reference']}',
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.blueGrey,
-                                ),
-                              ),
-                          ],
+                                if (az['reference']!.isNotEmpty)
+                                  Text(
+                                    '${az['reference']}',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.blueGrey,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 20),
+                      Image.asset(
+                        'assets/img/azkar_img.png',
+                        height: 80,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 20),
-                  Image.asset(
-                    'assets/img/azkar_img.png',
-                    height: 80,
-                  ),
-                ],
-              ),
-            );
-          },
+                );
+              },
+            ),
+
+            // Floating Counter
+            FloatingCounter(
+              currentPage: currentPage,
+              totalPages: azkarList.length,
+              onCountChanged: _onCountChanged,
+              pageCounts: pageCounts,
+            ),
+          ],
         ),
       ),
     );

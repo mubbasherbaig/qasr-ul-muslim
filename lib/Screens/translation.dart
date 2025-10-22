@@ -77,7 +77,7 @@ class _SurahTranslationState extends State<SurahTranslation> {
               padding: const EdgeInsets.all(8.0),
               child: Column(
                 children: [
-                  if (i == 0 && widget.surahNo != 98)
+                  if (i == 0)
                     Card(
                         color: white,
                         clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -103,63 +103,63 @@ class _SurahTranslationState extends State<SurahTranslation> {
                                 ),
                               ),
                             ))),
-                  if (i == 0 && widget.surahNo == 98)
-                    Card(
-                      color: white,
-                      clipBehavior: Clip.antiAliasWithSaveLayer,
-                      elevation: 4,
-                      shadowColor: Colors.grey.withOpacity(0.5),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: white,
-                          border: Border.all(
-                              color: widget.color.withOpacity(0.4), width: 6.0),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(16.0),
-                          child: Column(
-                            children: [
-                              Text(
-                                quran.basmala,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w500,
-                                    fontFamily: 'Noor e Hina',
-                                    color: widget.color,
-                                    fontSize: 30),
-                                textAlign: TextAlign.center,
-                              ),
-                              const Divider(),
-                              for (int j = 0; j < bsm[i]["ayat"]; j++)
-                                ListTile(
-                                  title: Text(
-                                      language == 'Urdu'
-                                          ? bsm[i]["words"][j]["urdu"]
-                                          : bsm[i]["words"][j]["english"],
-                                      textAlign: TextAlign.right,
-                                      // maxLines: 3,
-                                      style: const TextStyle(fontSize: 20)),
-                                  trailing: Text(
-                                      ':   ${bsm[i]["words"][j]["arabic"]}',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w500,
-                                          fontFamily: 'Noor e Hina',
-                                          color: widget.color,
-                                          fontSize: 30)),
-                                ),
-                              const Divider(),
-                              Text(
-                                language == 'Urdu'
-                                    ? bsm[i]["ur"]
-                                    : bsm[i]["eng"],
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(fontSize: 20),
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  // if (i == 0)
+                  //   Card(
+                  //     color: white,
+                  //     clipBehavior: Clip.antiAliasWithSaveLayer,
+                  //     elevation: 4,
+                  //     shadowColor: Colors.grey.withOpacity(0.5),
+                  //     child: Container(
+                  //       width: double.infinity,
+                  //       decoration: BoxDecoration(
+                  //         color: white,
+                  //         border: Border.all(
+                  //             color: widget.color.withOpacity(0.4), width: 6.0),
+                  //       ),
+                  //       child: Padding(
+                  //         padding: const EdgeInsets.all(16.0),
+                  //         child: Column(
+                  //           children: [
+                  //             Text(
+                  //               quran.basmala,
+                  //               style: TextStyle(
+                  //                   fontWeight: FontWeight.w500,
+                  //                   fontFamily: 'Noor e Hina',
+                  //                   color: widget.color,
+                  //                   fontSize: 30),
+                  //               textAlign: TextAlign.center,
+                  //             ),
+                  //             const Divider(),
+                  //             for (int j = 0; j < bsm[i]["ayat"]; j++)
+                  //               ListTile(
+                  //                 title: Text(
+                  //                     language == 'Urdu'
+                  //                         ? bsm[i]["words"][j]["urdu"]
+                  //                         : bsm[i]["words"][j]["english"],
+                  //                     textAlign: TextAlign.right,
+                  //                     // maxLines: 3,
+                  //                     style: const TextStyle(fontSize: 20)),
+                  //                 trailing: Text(
+                  //                     ':   ${bsm[i]["words"][j]["arabic"]}',
+                  //                     style: TextStyle(
+                  //                         fontWeight: FontWeight.w500,
+                  //                         fontFamily: 'Noor e Hina',
+                  //                         color: widget.color,
+                  //                         fontSize: 30)),
+                  //               ),
+                  //             const Divider(),
+                  //             Text(
+                  //               language == 'Urdu'
+                  //                   ? bsm[i]["ur"]
+                  //                   : bsm[i]["eng"],
+                  //               textAlign: TextAlign.center,
+                  //               style: const TextStyle(fontSize: 20),
+                  //             )
+                  //           ],
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ),
                   Card(
                     color: white,
                     clipBehavior: Clip.antiAliasWithSaveLayer,
@@ -178,8 +178,8 @@ class _SurahTranslationState extends State<SurahTranslation> {
                         child: Column(
                           children: [
                             Text(
-                              quran.getVerse(widget.surahNo, i + 1,
-                                  verseEndSymbol: false),
+                              // Concatenate all word-by-word Arabic text with spaces
+                              widget.file[i]["words"].map((word) => word["arabic"]).join(" "),
                               style: TextStyle(
                                   fontWeight: FontWeight.w500,
                                   fontFamily: 'Noor e Hina',
