@@ -48,7 +48,7 @@ dependencies:
   shimmer: ^3.0.0
   hijri: ^3.0.0
   flutter_qiblah: ^3.0.4
-  syncfusion_flutter_pdfviewer: ^27.1.52
+  syncfusion_flutter_pdfviewer: 31.1.21
   carousel_slider: ^5.0.0
   location: ^6.0.2
   fluid_bottom_nav_bar: ^1.4.0
