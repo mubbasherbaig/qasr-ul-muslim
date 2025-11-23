@@ -5,6 +5,7 @@ import 'package:hive_flutter/adapters.dart';
 import 'package:quranic_words/Screens/welcom.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:device_preview/device_preview.dart';
+import 'package:provider/provider.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -20,6 +21,7 @@ import 'hive_data/prayer_step.dart';
 import 'hive_data/rabana_dua.dart';
 import 'hive_data/rabi_dua.dart';
 import 'hive_data/wudu_data.dart';
+import 'services/firebase_sync_service.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 FlutterLocalNotificationsPlugin();
@@ -104,10 +106,20 @@ Future<void> main() async {
   liststyle = prefs.getString('qasrulMuslimlist');
   // listFav = prefs.getStringList('qasrulMuslimFav');
 
-  runApp(DevicePreview(
-    enabled: true,
-    builder: (BuildContext context) => const MyApp(),
-  ));
+  // Initialize Firebase Sync Service for real-time updates
+  final syncService = FirebaseSyncService();
+  syncService.startListening();
+  debugPrint('🔥 Real-time sync initialized - Admin changes will sync automatically');
+
+  runApp(
+    ChangeNotifierProvider.value(
+      value: syncService,
+      child: DevicePreview(
+        enabled: true,
+        builder: (BuildContext context) => const MyApp(),
+      ),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
