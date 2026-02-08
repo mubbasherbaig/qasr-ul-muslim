@@ -17,9 +17,11 @@ import 'hive_data/dua_category.dart';
 import 'hive_data/dua_item.dart';
 import 'hive_data/hadith_data.dart';
 import 'hive_data/prayer_step.dart';
+import 'hive_data/quranic_word.dart';
 import 'hive_data/rabana_dua.dart';
 import 'hive_data/rabi_dua.dart';
 import 'hive_data/wudu_data.dart';
+import 'Services/realtime_sync_service.dart'; // ⬅️ ADD THIS
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
 FlutterLocalNotificationsPlugin();
@@ -44,11 +46,10 @@ Future<void> main() async {
 
   await initializeNotifications();
 
-
   await Firebase.initializeApp();
   await Hive.initFlutter();
 
-// Register Hive adapters for each model
+  // Register Hive adapters for each model
   Hive.registerAdapter(AzkarAdapter());
   Hive.registerAdapter(RabanaDuaAdapter());
   Hive.registerAdapter(PrayerStepAdapter());
@@ -60,6 +61,7 @@ Future<void> main() async {
   Hive.registerAdapter(WuduStepAdapter());
   Hive.registerAdapter(WuduDuaAdapter());
   Hive.registerAdapter(RabiDuaAdapter());
+  Hive.registerAdapter(QuranicWordAdapter());
 
   await Hive.openBox<Azkar>('azkar_data');
   await Hive.openBox<RabanaDua>('rabana_duas');
@@ -71,6 +73,13 @@ Future<void> main() async {
   await Hive.openBox('hadith_surah_data');
   await Hive.openBox('wudu_data');
   await Hive.openBox<RabiDua>('rabi_duas');
+  await Hive.openBox('salah_azkar');
+  await Hive.openBox('quranic_words_data');
+  await Hive.openBox('surah_data');
+
+  // ⬇️ START REAL-TIME SYNC - THIS IS THE MAGIC LINE! ⬇️
+  await RealtimeSyncService.initializeAllListeners();
+  print("✅ Real-time sync is now active! All changes will sync instantly.");
 
   getLoc();
   // getAdress();

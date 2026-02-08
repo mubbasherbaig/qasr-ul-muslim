@@ -50,7 +50,7 @@ class _TimeHomeScreenState extends State<TimeHomeScreen> {
   @override
   void initState() {
     super.initState();
-    _prefetchHadithData();
+    // _prefetchHadithData();
     // Load user preferences and update prayer times
     _loadMadhabPreference();
 
@@ -61,9 +61,9 @@ class _TimeHomeScreenState extends State<TimeHomeScreen> {
       }
     });
   }
-  Future<void> _prefetchHadithData() async {
-    await HadithRepository.prefetchAllHadithData();
-  }
+  // Future<void> _prefetchHadithData() async {
+  //   await HadithRepository.prefetchAllHadithData();
+  // }
 
 
   Future<void> _loadMadhabPreference() async {

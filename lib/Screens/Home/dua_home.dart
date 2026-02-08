@@ -104,18 +104,13 @@ class _DuaHomeScreenState extends State<DuaHomeScreen> {
                 children: [
                   /// Duas
                   InkWell(
-                    onTap: () async {
-                      await fetchDuaData();
-                      if (duaCategories.isNotEmpty) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => DuaCategoriesScreen(),
-                          ),
-                        );
-                      } else {
-                        print("❌ No categories found!");
-                      }
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DuaCategoriesScreen(),
+                        ),
+                      );
                     },
                     child: HomeBoxes(
                       size: size,
@@ -129,28 +124,11 @@ class _DuaHomeScreenState extends State<DuaHomeScreen> {
                   ),
                   // Azkar
                   InkWell(
-                    onTap: () async {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (context) => const Center(child: CircularProgressIndicator()),
-                      );
-
-                      final fetchedAzkar = await fetchAzkarData();
-                      Navigator.pop(context); // Close the loading dialog
-
-                      // ✅ Convert List<Azkar> to List<Map<String, String>>
-                      List<Map<String, String>> convertedAzkarList = fetchedAzkar.map((azkar) => {
-                        "arabic": azkar.arabic,
-                        "english": azkar.english,
-                        "urdu": azkar.urdu,
-                        "repeats": azkar.repeats, // Since repeats is a String
-                      }).toList();
-
+                    onTap: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => AzkarCarouselScreen(azkarList: convertedAzkarList),
+                          builder: (context) => AzkarCarouselScreen(),
                         ),
                       );
                     },
@@ -174,17 +152,11 @@ class _DuaHomeScreenState extends State<DuaHomeScreen> {
                 children: [
                   /// Rabana
                   InkWell(
-                    onTap: () async {
-                      await fetchRabanaData();
-                      if (rabanaList.isNotEmpty) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => const QuranicDuasScreen()),
-                        );
-
-                      } else {
-                        print("❌ No data found for Rabana!");
-                      }
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const QuranicDuasScreen()),
+                      );
                     },
                     child: HomeBoxes(
                       size: size,

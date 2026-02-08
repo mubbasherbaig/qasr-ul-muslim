@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../Models/wudu_repo.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../Widgets/hive_listener_builder.dart';
 import '../hive_data/wudu_data.dart';
 
 class WuduScreen extends StatefulWidget {
@@ -15,8 +16,6 @@ class WuduScreen extends StatefulWidget {
 }
 
 class _WuduScreenState extends State<WuduScreen> {
-  Future<WuduData?>? _wuduDataFuture;
-
   final List<String> girlStepImages = [
     'assets/img/boy_wudu1.png',
     'assets/img/boy_wudu1.png',
@@ -46,20 +45,6 @@ class _WuduScreenState extends State<WuduScreen> {
   ];
 
   @override
-  void initState() {
-    super.initState();
-    _initializeAndLoadData();
-  }
-
-  Future<void> _initializeAndLoadData() async {
-    await WuduRepository.initializeHive();
-    WuduRepository.listenForFirestoreUpdates();
-    setState(() {
-      _wuduDataFuture = WuduRepository.loadWuduData();
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
@@ -84,25 +69,24 @@ class _WuduScreenState extends State<WuduScreen> {
           ),
         ),
         child: SafeArea(
-          child: FutureBuilder<WuduData?>(
-            future: _wuduDataFuture,
-            builder: (context, snapshot) {
-              if (snapshot.hasError) return _buildError("Error loading Wudu data!");
-              if (snapshot.connectionState == ConnectionState.waiting) return _buildLoading();
-              if (!snapshot.hasData || snapshot.data == null) return _buildError("No Wudu data found!");
-              return _buildScrollableContent(snapshot.data!);
+          child: HiveListenerBuilderUntyped(
+            boxName: 'wudu_data',
+            builder: (context, box) {
+              final rawData = box.get('1');
+
+              if (rawData == null) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              final wuduData = rawData as WuduData;
+
+              return _buildScrollableContent(wuduData);
             },
           ),
         ),
       ),
     );
   }
-
-  Widget _buildLoading() => const Center(child: CircularProgressIndicator());
-
-  Widget _buildError(String msg) => Center(
-    child: Text(msg, style: const TextStyle(fontSize: 18, color: Colors.red)),
-  );
 
   Widget _buildScrollableContent(WuduData wuduData) {
     final steps = wuduData.steps;
@@ -261,9 +245,9 @@ class _WuduScreenState extends State<WuduScreen> {
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
+              fontWeight: FontWeight.w500,
               fontFamily: 'Noor e Hina',
+              color: Colors.white,
             ),
           ),
           const SizedBox(height: 8),

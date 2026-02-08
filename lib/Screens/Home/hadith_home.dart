@@ -20,14 +20,14 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
     super.initState();
     // In this screen, we only initialize the repository if it hasn't been done already.
     // (Data is prefetched in the TimeHomeScreen or splash screen.)
-    HadithRepository.initializeHive().then((_) {
-      // Listen for Firestore updates to refresh the cache.
-      HadithRepository.listenForFirestoreUpdates();
-      // For a quick UI update, we simply mark loading complete.
-      setState(() {
-        _isLoading = false;
-      });
-    });
+    // HadithRepository.initializeHive().then((_) {
+    //   // Listen for Firestore updates to refresh the cache.
+    //   HadithRepository.listenForFirestoreUpdates();
+    //   // For a quick UI update, we simply mark loading complete.
+    //   setState(() {
+    //     _isLoading = false;
+    //   });
+    // });
   }
 
   @override
@@ -134,8 +134,9 @@ class _HadithHomeScreenState extends State<HadithHomeScreen> {
                     surahNameArabic,
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w500,
+                      fontFamily: 'Noor e Hina',
                       color: Colors.black87,
                     ),
                   ),
